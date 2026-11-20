@@ -1,0 +1,43 @@
+input,expected,warnings
+"1.234,56 €",1234.56 EUR,
+"1.234,56€",1234.56 EUR,
+"€1.234,56",1234.56 EUR,
+"1234,56 EUR",1234.56 EUR,
+"EUR 1.234,56",1234.56 EUR,
+"1.234,5 euros",1234.50 EUR,
+1.234 Euros,1234.00 EUR,
+"1 234,56 €",1234.56 EUR,
+"  1.234,56   € ",1234.56 EUR,
+1234,1234.00 EUR,
+1.234,1234.00 EUR,
+"1,234",1234.00 EUR,
+"1,5",1.50 EUR,
+"0,500 €",0.50 EUR,
+"1.234.567,89 €",1234567.89 EUR,
+"1,234,567.89 €",1234567.89 EUR,
+"-1.234,56 €",-1234.56 EUR,
+"1.234,56- €",-1234.56 EUR,
+"(1.234,56 €)",-1234.56 EUR,
+"-0,00 €",0.00 EUR,
+"0,125 €",0.1250 EUR,invalid_decimals
+"1,2345 €",1.2345 EUR,invalid_decimals
+"1,234.56 USD",1234.56 USD,foreign_currency
+CHF 1'234.50,1234.50 CHF,foreign_currency
+1.000 JPY,1000 JPY,foreign_currency
+"1.000,5 JPY",1000.5 JPY,foreign_currency;invalid_decimals
+"1,234 KWD",1.234 KWD,foreign_currency
+"USD 1,234.56",1234.56 USD,foreign_currency
+"1.234,56 GBP",1234.56 GBP,foreign_currency
+"$1,234.56","$1,234.56",unknown_currency
+"£1.234,56","£1.234,56",unknown_currency
+1.000 ptas,1.000 ptas,unknown_currency
+1000 ESP,1000 ESP,unknown_currency
+12 XYZ,12 XYZ,unknown_currency
+1.234 €/mes,1.234 €/mes,unknown_currency
+aprox. 1.000 €,aprox. 1.000 €,unknown_format
+€ 1.234 EUR,€ 1.234 EUR,unknown_format
+1.234.56- €,1.234.56- €,unknown_format
+EUR,EUR,unknown_format
+12 34 €,12 34 €,unknown_format
+ - ,-,unknown_format
+   ,,

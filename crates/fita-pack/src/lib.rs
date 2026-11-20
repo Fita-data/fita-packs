@@ -1,44 +1,26 @@
 //! Loader and validator for Fita country packs.
 //!
-//! A pack is a folder with a `pack.yaml` manifest and a set of CSV
-//! dictionaries. See `docs/PACK_FORMAT.md` for the format.
+//! A pack is a folder with a `pack.yaml` manifest, a set of CSV dictionaries
+//! and optional functions. See `docs/PACK_FORMAT.md` for the format.
 
+mod bundled;
 mod dictionary;
+mod error;
+mod files;
+pub mod functions;
 mod manifest;
 mod pack;
+mod rules;
 
-use std::path::PathBuf;
-
+pub use bundled::{Bundle, bundled, bundles};
 pub use dictionary::{Dictionary, normalize};
-pub use manifest::{Address, CompanyName, Extends, Manifest, Phone, Postcode, TaxId};
+pub use error::{Error, Result};
+pub use files::{Folder, PackFiles};
+pub use fita_pack_api::{
+    Claim, ClaimFn, Normalizer, NormalizerFn, PackFunctions, Validation, Validator, ValidatorFn,
+    Warning, codes,
+};
+pub use manifest::{
+    Address, CompanyName, Extends, Manifest, Phone, Postcode, TaxId, ValueFunctions,
+};
 pub use pack::{MANIFEST_FILE, Pack};
-
-/// Errors raised while loading or validating a pack.
-#[derive(Debug, thiserror::Error)]
-pub enum Error {
-    #[error("{}: {source}", path.display())]
-    Io {
-        path: PathBuf,
-        source: std::io::Error,
-    },
-    #[error("{}: {source}", path.display())]
-    Yaml {
-        path: PathBuf,
-        source: serde_yaml::Error,
-    },
-    #[error("{}: {source}", path.display())]
-    Csv { path: PathBuf, source: csv::Error },
-    #[error("{}: {message}", path.display())]
-    Invalid { path: PathBuf, message: String },
-}
-
-impl Error {
-    pub(crate) fn invalid(path: impl Into<PathBuf>, message: impl Into<String>) -> Self {
-        Error::Invalid {
-            path: path.into(),
-            message: message.into(),
-        }
-    }
-}
-
-pub type Result<T> = std::result::Result<T, Error>;

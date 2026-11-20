@@ -11,12 +11,18 @@ packs/
   es/                 Spain (first pack)
     pack.yaml         manifest
     dictionaries/     CSV reference tables
-    src/              optional functions (Rust compiled to WebAssembly)
+    Cargo.toml, src/  optional functions, a Rust crate (native now, WebAssembly later)
+    data/             reference data the functions compile in, such as a bank register
     tests/            golden input and expected output
+  us/                 United States: phones and amounts
   pt/ fr/ de/         planned
 detectors/            issue detectors that are not country specific
 crates/
-  fita-pack           loader and validator for pack.yaml, shared by Fita and CI
+  fita-pack           loader and validator for pack.yaml, the functions of every
+                      pack and every pack bundled, shared by Fita and CI
+  fita-pack-api       interface between Fita and pack functions
+scripts/
+  update_banks.py     refreshes the bank registers in packs/*/data/ from their source
 docs/
   PACK_FORMAT.md      how a pack is built
   ROADMAP.md          planned work
@@ -31,6 +37,8 @@ In a Fita project:
 packs:
   - es@0.1
 ```
+
+Fita reads each pack from `<project>/packs/<name>/`. `fita init` writes the list and copies the packs bundled in `fita-pack` there (`fita init my-project --pack es`). A project without a `packs` key gets a warning while one pack is bundled, and an error once several are, so every project says which countries it uses.
 
 ## Writing a pack
 

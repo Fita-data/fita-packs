@@ -1,0 +1,10 @@
+[package]
+name = "fita-pack-es"
+version = "0.1.0"
+description = "Functions of the Spain pack"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+fita-pack-api = { path = "../../crates/fita-pack-api" }

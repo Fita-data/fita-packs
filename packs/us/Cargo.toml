@@ -1,0 +1,10 @@
+[package]
+name = "fita-pack-us"
+version = "0.1.0"
+description = "Functions of the United States pack"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+fita-pack-api = { path = "../../crates/fita-pack-api" }

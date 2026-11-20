@@ -4,6 +4,7 @@ country: ES
 fita: ">=0.1, <0.3"
 extends:
   tax_id:
+    normalizer: es_tax_id
     validator: es_tax_id
     strip_prefix: [ES]
   company_name:
@@ -13,4 +14,22 @@ extends:
     street_types: dictionaries/street_types.csv
     postcode: { pattern: "^[0-9]{5}$", province_from_prefix: dictionaries/provinces.csv }
   phone:
+    normalizer: es_phone
+    validator: es_phone
+    claim: es_phone
     default_region: ES
+  iban:
+    normalizer: es_iban
+    validator: es_iban
+    claim: es_iban
+  bic:
+    validator: es_bic
+    claim: es_bic
+  amount:
+    normalizer: es_amount
+    validator: es_amount
+    claim: es_amount
+  date:
+    normalizer: es_date
+    validator: es_date
+    claim: es_date

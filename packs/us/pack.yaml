@@ -1,0 +1,18 @@
+pack: us
+version: 0.1.0
+country: US
+fita: ">=0.1, <0.3"
+extends:
+  phone:
+    normalizer: us_phone
+    validator: us_phone
+    claim: us_phone
+    default_region: US
+  amount:
+    normalizer: us_amount
+    validator: us_amount
+    claim: us_amount
+  date:
+    normalizer: us_date
+    validator: us_date
+    claim: us_date

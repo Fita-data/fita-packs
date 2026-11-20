@@ -8,9 +8,12 @@ publish = false
 
 [dependencies]
 csv = "1.4.0"
+fita-pack-api = { path = "../fita-pack-api" }
+fita-pack-es = { path = "../../packs/es" }
+fita-pack-us = { path = "../../packs/us" }
 semver = { version = "1.0.28", features = ["serde"] }
 serde = { version = "1.0.229", features = ["derive"] }
-serde_yaml = "0.9.34"
+serde-saphyr = { version = "2.0", default-features = false, features = ["deserialize"] }
 thiserror = "2.0.21"
 
 [dev-dependencies]

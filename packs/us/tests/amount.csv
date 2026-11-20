@@ -1,0 +1,13 @@
+input,expected,warnings
+"$1,234.56",1234.56 USD,
+"US$ 1,234.56",1234.56 USD,
+"1,234.56",1234.56 USD,
+USD 1234.5,1234.50 USD,
+"1,234",1234.00 USD,
+-$5,-5.00 USD,
+"($1,234.56)",-1234.56 USD,
+$0.125,0.1250 USD,invalid_decimals
+"1.234,56 EUR",1234.56 EUR,foreign_currency
+€5,€5,unknown_currency
+abc,abc,unknown_format
+$,$,unknown_format
