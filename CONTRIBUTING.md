@@ -26,9 +26,14 @@ Run these before pushing a branch. CI runs the same.
 
 ```sh
 cargo fmt --all
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace --all-features
+cargo deny check
 ```
+
+## Reference data
+
+`packs/<country>/data/banks.csv` is generated, never edited by hand. Run `python3 scripts/update_banks.py` when a pull request needs a newer bank register, and at least once before every release; `python3 scripts/update_banks.py --check` tells whether the file is out of date. Commit `banks.csv` and `banks.version` together, and list in the pull request the codes the script reports as added or removed. See `packs/es/data/SOURCES.md` for the details.
 
 ## Pull requests
 

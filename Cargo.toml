@@ -3,5 +3,10 @@ members = ["crates/*", "packs/es", "packs/us"]
 resolver = "3"
 
 [workspace.package]
+version = "0.1.0"
 edition = "2024"
+rust-version = "1.89"
 license = "Apache-2.0"
+repository = "https://github.com/Fita-data/fita-packs"
+homepage = "https://fita-data.github.io/fita-docs/"
+authors = ["Fita contributors"]

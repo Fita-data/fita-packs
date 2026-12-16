@@ -12,6 +12,7 @@ const RULES: &[Rule] = &[
     country_is_two_letters,
     functions_exist,
     dictionaries_are_inside_the_pack,
+    postcodes_have_fixed_digits,
 ];
 
 /// Fails with the first rule the manifest at `manifest_path` breaks.
@@ -22,6 +23,17 @@ pub(crate) fn check(manifest: &Manifest, folder: &str, manifest_path: &Path) -> 
         }
     }
     Ok(())
+}
+
+fn postcodes_have_fixed_digits(manifest: &Manifest, _: &str) -> Option<String> {
+    let address = manifest.extends.address.as_ref()?;
+    let postcode = address.postcode.as_ref()?;
+    postcode.digits().is_none().then(|| {
+        format!(
+            "postcode pattern `{}` is not supported; write a fixed number of digits, such as ^[0-9]{{5}}$",
+            postcode.pattern
+        )
+    })
 }
 
 fn name_matches_folder(manifest: &Manifest, folder: &str) -> Option<String> {

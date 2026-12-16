@@ -2,7 +2,13 @@ pack: us
 version: 0.1.0
 country: US
 fita: ">=0.1, <0.3"
+countries: dictionaries/countries.csv
 extends:
+  company_name:
+    legal_forms: dictionaries/legal_forms.csv
+    stopwords: dictionaries/stopwords.csv
+    abbreviations: dictionaries/abbreviations.csv
+    ampersand: AND
   phone:
     normalizer: us_phone
     validator: us_phone

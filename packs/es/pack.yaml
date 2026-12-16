@@ -2,6 +2,7 @@ pack: es
 version: 0.1.0
 country: ES
 fita: ">=0.1, <0.3"
+countries: dictionaries/countries.csv
 extends:
   tax_id:
     normalizer: es_tax_id
@@ -10,9 +11,18 @@ extends:
   company_name:
     legal_forms: dictionaries/legal_forms.csv
     stopwords: dictionaries/stopwords.csv
+    abbreviations: dictionaries/abbreviations.csv
+    leading_legal_forms: [FUNDACION, ASOCIACION, SAT, UTE, AIE]
+    ampersand: Y
+  person_name:
+    compound_given_names: dictionaries/compound_given_names.csv
+    particles: [DE, DEL, LA, LAS, LOS, Y, I]
   address:
     street_types: dictionaries/street_types.csv
     postcode: { pattern: "^[0-9]{5}$", province_from_prefix: dictionaries/provinces.csv }
+    rest_markers: dictionaries/rest_markers.csv
+    number_markers: [N, NO, NUM, NUMERO, NRO]
+    street_prefixes: [DE LA, DE LAS, DE LOS, "DE L'", DEL, DELS, DE, DES, DA, DAS, DO, DOS, "D'", "L'"]
   phone:
     normalizer: es_phone
     validator: es_phone

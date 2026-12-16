@@ -1,0 +1,43 @@
+# Domains of free email providers, one per line, in lowercase. An address at
+# one of them says nothing about the company it belongs to. Written by hand
+# for Fita from the providers' own names; Apache-2.0, like this repository.
+aim.com
+aol.com
+fastmail.com
+gmail.com
+gmx.com
+gmx.de
+gmx.es
+gmx.net
+googlemail.com
+hey.com
+hotmail.co.uk
+hotmail.com
+hotmail.es
+hotmail.fr
+hushmail.com
+icloud.com
+live.com
+live.es
+mac.com
+mail.com
+me.com
+movistar.es
+msn.com
+outlook.com
+outlook.es
+proton.me
+protonmail.com
+qq.com
+rocketmail.com
+telefonica.net
+terra.es
+tutanota.com
+web.de
+yahoo.co.uk
+yahoo.com
+yahoo.es
+yahoo.fr
+yandex.com
+ymail.com
+zoho.com

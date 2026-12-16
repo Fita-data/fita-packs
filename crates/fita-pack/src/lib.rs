@@ -5,6 +5,7 @@
 
 mod bundled;
 mod dictionary;
+mod email;
 mod error;
 mod files;
 pub mod functions;
@@ -14,13 +15,15 @@ mod rules;
 
 pub use bundled::{Bundle, bundled, bundles};
 pub use dictionary::{Dictionary, normalize};
+pub use email::free_email_domains;
 pub use error::{Error, Result};
 pub use files::{Folder, PackFiles};
+pub use fita_pack_api::country;
 pub use fita_pack_api::{
     Claim, ClaimFn, Normalizer, NormalizerFn, PackFunctions, Validation, Validator, ValidatorFn,
     Warning, codes,
 };
 pub use manifest::{
-    Address, CompanyName, Extends, Manifest, Phone, Postcode, TaxId, ValueFunctions,
+    Address, CompanyName, Extends, Manifest, PersonName, Phone, Postcode, TaxId, ValueFunctions,
 };
 pub use pack::{MANIFEST_FILE, Pack};

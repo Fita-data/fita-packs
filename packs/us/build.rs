@@ -1,10 +1,11 @@
 //! Turns `data/area_codes.csv` into sorted tables compiled into the crate, so
 //! the functions need no files at run time. Fails the build on any row that
-//! breaks the format in `data/SOURCES.md`.
+//! breaks the format in `data/SOURCES.md`. Also embeds the pack's manifest and
+//! dictionaries, see `write_bundle`.
 
 use std::fmt::Write as _;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 const AREA_CODES: &str = "data/area_codes.csv";
 const HEADER: &str = "area_code,country,kind";
@@ -74,4 +75,38 @@ fn main() {
     writeln!(out, "const OTHER_AREA_CODES: &[(&str, &str)] = &{other:?};").unwrap();
     let dir = PathBuf::from(std::env::var_os("OUT_DIR").expect("set by cargo"));
     fs::write(dir.join("area_codes.rs"), out).expect("OUT_DIR is writable");
+    write_bundle(&crate_dir, &dir);
+}
+
+/// Writes `bundle_files.rs`: `pack.yaml` and every CSV file of
+/// `dictionaries/`, embedded from this crate's own folder so they travel in the
+/// published package.
+fn write_bundle(crate_dir: &Path, out: &Path) {
+    println!("cargo::rerun-if-changed=pack.yaml");
+    println!("cargo::rerun-if-changed=dictionaries");
+    let mut files = vec!["pack.yaml".to_string()];
+    let dictionaries = crate_dir.join("dictionaries");
+    if dictionaries.is_dir() {
+        let mut names: Vec<String> = fs::read_dir(&dictionaries)
+            .expect("dictionaries/ is readable")
+            .map(|entry| entry.expect("readable folder entry").path())
+            .filter(|path| path.extension().is_some_and(|ext| ext == "csv"))
+            .map(|path| {
+                let name = path.file_name().and_then(|name| name.to_str());
+                format!("dictionaries/{}", name.expect("file names are UTF-8"))
+            })
+            .collect();
+        names.sort();
+        files.extend(names);
+    }
+    let mut code = String::from("&[\n");
+    for file in files {
+        writeln!(
+            code,
+            "    ({file:?}, include_str!(concat!(env!(\"CARGO_MANIFEST_DIR\"), \"/{file}\"))),"
+        )
+        .unwrap();
+    }
+    code.push_str("]\n");
+    fs::write(out.join("bundle_files.rs"), code).expect("OUT_DIR is writable");
 }

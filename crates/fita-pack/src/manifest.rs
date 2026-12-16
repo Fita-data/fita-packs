@@ -19,6 +19,11 @@ pub struct Manifest {
     pub country: String,
     /// Engine versions this pack works with.
     pub fita: VersionReq,
+    /// Dictionary of country names in the pack's languages, such as
+    /// `España` or `Spain`, to ISO 3166-1 alpha-2 codes. Fita reads the
+    /// country of each record with it, to pick the pack of that country.
+    #[serde(default)]
+    pub countries: Option<PathBuf>,
     #[serde(default)]
     pub extends: Extends,
 }
@@ -28,6 +33,7 @@ pub struct Manifest {
 pub struct Extends {
     pub tax_id: Option<TaxId>,
     pub company_name: Option<CompanyName>,
+    pub person_name: Option<PersonName>,
     pub address: Option<Address>,
     pub phone: Option<Phone>,
     pub iban: Option<ValueFunctions>,
@@ -94,22 +100,82 @@ pub struct TaxId {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CompanyName {
+    /// Dictionary of legal forms, such as `SOCIEDAD LIMITADA` to `SL`.
+    /// Fita looks for them at the end of a name.
     pub legal_forms: Option<PathBuf>,
+    /// Dictionary of words left out of the core of a name, such as `DE`,
+    /// with an empty canonical value.
     pub stopwords: Option<PathBuf>,
+    /// Dictionary of abbreviations expanded in the core of a name, such as
+    /// `HNOS` to `HERMANOS`.
+    #[serde(default)]
+    pub abbreviations: Option<PathBuf>,
+    /// Canonical legal forms also found at the start of a name, such as
+    /// `FUNDACION`. Each must be a canonical value of `legal_forms`.
+    #[serde(default)]
+    pub leading_legal_forms: Vec<String>,
+    /// The word `&` stands for, such as `Y`.
+    #[serde(default)]
+    pub ampersand: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PersonName {
+    /// Dictionary of given names of several words, such as `MARIA JOSE`,
+    /// with an empty canonical. The longest one that starts a name is its
+    /// given name; otherwise it is the first word.
+    #[serde(default)]
+    pub compound_given_names: Option<PathBuf>,
+    /// Words left out of the initials, such as `DE`.
+    #[serde(default)]
+    pub particles: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Address {
+    /// Dictionary of street types, such as `AVDA` to `AVENIDA`.
     pub street_types: Option<PathBuf>,
     pub postcode: Option<Postcode>,
+    /// Dictionary of words that start the rest of an address after the
+    /// street and number, such as `PISO` or `BAJO`, with an empty canonical.
+    #[serde(default)]
+    pub rest_markers: Option<PathBuf>,
+    /// Words written before a street number, such as `NUM`, dropped from it.
+    #[serde(default)]
+    pub number_markers: Vec<String>,
+    /// Words that link a street type to its name, such as `DE LA`, dropped
+    /// from the start of the name. One ending in `'`, such as `D'`, is also
+    /// dropped when it is joined to the name.
+    #[serde(default)]
+    pub street_prefixes: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Postcode {
+    /// Shape of a postcode. Only a fixed number of digits is supported,
+    /// written `^[0-9]{5}$`.
     pub pattern: String,
+    /// Dictionary of the first two digits of a postcode to the province.
     pub province_from_prefix: Option<PathBuf>,
+}
+
+impl Postcode {
+    /// The number of digits of a postcode, or `None` when `pattern` is not
+    /// `^[0-9]{N}$` (or `^\d{N}$`).
+    pub fn digits(&self) -> Option<usize> {
+        let inner = self
+            .pattern
+            .strip_prefix("^[0-9]{")
+            .or_else(|| self.pattern.strip_prefix("^\\d{"))?
+            .strip_suffix("}$")?;
+        inner
+            .parse()
+            .ok()
+            .filter(|digits| (2..=10).contains(digits))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -193,9 +259,15 @@ impl Manifest {
             .and_then(|p| p.province_from_prefix.as_deref());
 
         [
+            self.countries.as_deref(),
             company.and_then(|c| c.legal_forms.as_deref()),
             company.and_then(|c| c.stopwords.as_deref()),
+            company.and_then(|c| c.abbreviations.as_deref()),
+            ext.person_name
+                .as_ref()
+                .and_then(|p| p.compound_given_names.as_deref()),
             address.and_then(|a| a.street_types.as_deref()),
+            address.and_then(|a| a.rest_markers.as_deref()),
             province,
         ]
         .into_iter()

@@ -47,11 +47,56 @@ impl Pack {
             dictionaries.insert(relative.to_path_buf(), dictionary);
         }
 
+        if let Some(relative) = &manifest.countries {
+            let countries = dictionaries.get(relative.as_path());
+            let wrong = countries
+                .into_iter()
+                .flat_map(Dictionary::entries)
+                .find(|(_, code)| !fita_pack_api::country::is_assigned(code));
+            if let Some((variant, code)) = wrong {
+                return Err(Error::invalid(
+                    root.join(relative),
+                    format!(
+                        "`{variant}` maps to `{code}`, which is not an ISO 3166-1 alpha-2 code"
+                    ),
+                ));
+            }
+        }
+
+        if let Some(company) = &manifest.extends.company_name {
+            let forms = company
+                .legal_forms
+                .as_deref()
+                .and_then(|relative| dictionaries.get(relative));
+            let unknown = company.leading_legal_forms.iter().find(|form| {
+                !forms.is_some_and(|forms| forms.entries().any(|(_, canonical)| canonical == *form))
+            });
+            if let Some(form) = unknown {
+                return Err(Error::invalid(
+                    &manifest_path,
+                    format!(
+                        "leading_legal_forms: `{form}` is not a canonical value of legal_forms"
+                    ),
+                ));
+            }
+        }
+
         Ok(Pack {
             root: root.to_path_buf(),
             manifest,
             dictionaries,
         })
+    }
+
+    /// The dictionary at `relative`, a path the manifest names.
+    pub fn dictionary_at(&self, relative: Option<&Path>) -> Option<&Dictionary> {
+        self.dictionaries.get(relative?)
+    }
+
+    /// The country names of the pack, if its manifest lists them.
+    pub fn countries(&self) -> Option<&Dictionary> {
+        let relative = self.manifest.countries.as_deref()?;
+        self.dictionaries.get(relative)
     }
 
     /// Finds a dictionary by file stem, for example `street_types`.

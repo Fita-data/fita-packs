@@ -1,7 +1,14 @@
 [package]
 name = "fita-pack-api"
-version = "0.1.0"
-description = "Interface between Fita and pack functions"
+description = "Interface between Fita and the functions of its country packs"
+version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
-publish = false
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+documentation = "https://docs.rs/fita-pack-api"
+readme = "README.md"
+keywords = ["mdm", "entity-resolution", "data-quality", "validation"]
+categories = ["text-processing", "parser-implementations"]

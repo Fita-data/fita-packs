@@ -4,7 +4,7 @@ pub mod date;
 pub mod money;
 pub mod phone;
 
-use fita_pack_api::{ClaimFn, NormalizerFn, PackFunctions, ValidatorFn};
+use fita_pack_api::{Bundle, ClaimFn, NormalizerFn, PackFunctions, ValidatorFn};
 
 /// What this pack registers, by the names `pack.yaml` uses.
 pub const FUNCTIONS: PackFunctions = PackFunctions {
@@ -54,4 +54,10 @@ pub const FUNCTIONS: PackFunctions = PackFunctions {
             claims: date::claims,
         },
     ],
+};
+
+/// `pack.yaml` and the dictionaries of this pack, compiled in.
+pub const BUNDLE: Bundle = Bundle {
+    name: "us",
+    files: include!(concat!(env!("OUT_DIR"), "/bundle_files.rs")),
 };

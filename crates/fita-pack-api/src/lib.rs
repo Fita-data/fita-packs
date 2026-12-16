@@ -8,6 +8,7 @@
 //! form of the value; a validator then checks that form and never changes it.
 
 pub mod bic;
+mod bundle;
 pub mod country;
 pub mod currency;
 pub mod date;
@@ -15,6 +16,7 @@ pub mod iban;
 pub mod money;
 mod stack;
 
+pub use bundle::Bundle;
 pub use stack::{KindStack, KindStrategy};
 
 /// Warning codes shared by every pack, so reports group them across countries.

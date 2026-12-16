@@ -9,6 +9,7 @@ pack: es
 version: 0.1.0
 country: ES
 fita: ">=0.1, <0.3"          # compatible engine versions
+countries: dictionaries/countries.csv   # optional: country names -> ISO codes
 extends:
   tax_id:
     normalizer: es_tax_id     # optional, runs before the validator
@@ -17,9 +18,18 @@ extends:
   company_name:
     legal_forms: dictionaries/legal_forms.csv
     stopwords: dictionaries/stopwords.csv
+    abbreviations: dictionaries/abbreviations.csv
+    leading_legal_forms: [FUNDACION, ASOCIACION, SAT, UTE, AIE]
+    ampersand: Y
+  person_name:
+    compound_given_names: dictionaries/compound_given_names.csv
+    particles: [DE, DEL, LA, LAS, LOS, Y, I]
   address:
     street_types: dictionaries/street_types.csv
     postcode: { pattern: "^[0-9]{5}$", province_from_prefix: dictionaries/provinces.csv }
+    rest_markers: dictionaries/rest_markers.csv
+    number_markers: [N, NO, NUM, NUMERO, NRO]
+    street_prefixes: [DE LA, DE LAS, DE LOS, "DE L'", DEL, DELS, DE, DES, DA, DAS, DO, DOS, "D'", "L'"]
   phone:
     normalizer: es_phone      # optional, like every phone function
     validator: es_phone
@@ -51,6 +61,16 @@ AVDA.,AVENIDA
 AVINGUDA,AVENIDA
 ```
 
+`countries` maps country names, as people write them in the pack's languages, to ISO 3166-1 alpha-2 codes (`ESPAÑA,ES`). Fita uses it to read the country of a record and pick the pack of that country. ISO alpha-2 and alpha-3 codes (`ES`, `ESP`) are understood without it. Every canonical value must be an assigned code, or the pack does not load.
+
+`company_name` gives Fita what it needs for the derived attributes `.core` and `.legal_form` of a company name. `legal_forms` maps every way of writing a legal form (`SOCIEDAD LIMITADA`, `S L`, `SRL`) to one canonical form (`SL`); Fita reads the variants as it reads names, so `S.L.` and `SL` are the same variant. Fita looks for the form at the end of a name, longest variant first, and also at the start for the canonical forms in `leading_legal_forms`, each of which must be a canonical value of `legal_forms`. `abbreviations` expands words of the core (`HNOS` to `HERMANOS`) and `stopwords`, with an empty canonical value, removes words from it. `ampersand` is the word `&` stands for. The data of one pack never applies to the records of another country.
+
+`person_name` gives Fita the given names of several words (`compound_given_names`, a dictionary with empty canonical values, such as `MARIA JOSE`) and the `particles` left out of initials (`DE`, `Y`), for the derived attributes `.given`, `.family` and `.initials`. Without it the given name is the first word.
+
+The domains of free email providers, for `email.is_free`, are shared by every pack: `crates/fita-pack/data/free_email_domains.txt`, one per line, read with `fita_pack::free_email_domains()`.
+
+`address` gives Fita what it needs to split an address into the derived attributes `.street_type`, `.street`, `.number`, `.rest`, `.postcode`, `.city` and `.province`. `street_types` maps every way of writing a street type to one name, read like the address itself (uppercase, without accents or dots, so `Avda.` is `AVDA`); a variant may have two words (`POL IND`). `postcode.pattern` must be a fixed number of digits, `^[0-9]{5}$`; with `province_from_prefix` only postcodes whose first two digits are in that dictionary count, and they give the province. A postcode with one digit less followed by a city is read with its leading zero, as spreadsheets drop it. `rest_markers` (empty canonical values) are the words that start the floor, door or block, such as `PISO` or `NAVE`; a number right after one is not the street number. `number_markers` are written before the number (`Nº 12`) and dropped. `street_prefixes` are dropped from the start of the street name (`de la`); one ending in `'` is also dropped when it is joined to the name (`d'Aragó`).
+
 Record where each dictionary comes from in `dictionaries/SOURCES.md`. Only use public data with a license that allows redistribution.
 
 ## Functions
@@ -63,7 +83,7 @@ Each pack crate declares its own functions in a `FUNCTIONS` constant (`fita_pack
 
 Validators that know several kinds of value are built as a strategy per kind, stacked in a `KindStack` (`fita_pack_api`). Each `KindStrategy` recognises its own shape and checks values of that shape; shapes never overlap. Without kinds, the strategy that recognises the value checks it. With kinds, only those strategies may: a value of another kind gets `unexpected_kind` and is not checked further, and a value no strategy recognises gets `unknown_format`. The validator declares every kind in its `ValidatorFn` (`kinds`, from the stack), so projects can require some of them per attribute (`kinds: [cif]`) and typos fail when the project loads. Kinds are lowercase, and a test fails if a golden row reports one the validator does not declare.
 
-A new pack with code needs two more lines outside its folder, because Rust links code at build time: the crate in the workspace `members` and in the dependencies of `crates/fita-pack`, and its `FUNCTIONS` in the `PACKS` list of `crates/fita-pack/src/functions.rs`. A test fails if a pack crate is missing there, if two packs declare the same name, or if a name does not start with its pack. A pack with only data needs none of this.
+Every pack is a crate, even one with only data, because its crate is what carries its files (see [Bundled packs](#bundled-packs)). A new pack is wired in outside its folder, because Rust links code at build time: the crate in the workspace `members` and in the dependencies of `crates/fita-pack`, its `BUNDLE` in the `BUNDLES` list of `crates/fita-pack/src/bundled.rs`, and its `FUNCTIONS` in the `PACKS` list of `crates/fita-pack/src/functions.rs`. A test fails if a pack crate is missing there, if two packs declare the same name, or if a name does not start with its pack. A pack with no functions leaves its `FUNCTIONS` lists empty.
 
 International standards every country shares live in `fita-pack-api`, so packs do not repeat them: `iban` (ISO 13616 shape and MOD 97-10 check digits), `bic` (ISO 9362 shape), `country` (assigned ISO 3166-1 codes), `currency` (ISO 4217 codes and their minor units), `money` (the money pattern, below) and `date` (the date pattern, below). A pack adds only what is its own, such as the length of its IBANs or the check digits inside its account numbers.
 
@@ -119,7 +139,7 @@ A value of another country gets `foreign_country` with the country set on the wa
 
 ## Bundled packs
 
-Every folder under `packs/` with a `pack.yaml` is embedded in `fita-pack` at build time (`crates/fita-pack/build.rs`), so Fita can use it without files and nobody keeps a list of them. The bundle holds `pack.yaml` and the CSV files in `dictionaries/`, so a manifest must keep the files it references there. A test loads every bundled pack and compares it with the folder on disk. `fita init` writes a bundled pack into a new project from the same bundle (`fita_pack::bundles`), and a project lists it as `<name>@<major>.<minor>`, such as `es@0.1`. Raise the version of a pack whenever its functions change behaviour, as the version is how a project notices.
+Each pack crate embeds its own `pack.yaml` and the CSV files of its `dictionaries/` at build time, in its `build.rs` (`write_bundle`), as `fita_pack_<name>::BUNDLE`, so they travel in its published package and Fita can use the pack without files. `crates/fita-pack/src/bundled.rs` gathers every bundle in `BUNDLES`, and a test checks that it holds exactly the packs under `packs/`, with the same content as the folders on disk. A manifest must keep the files it references in `dictionaries/`. `fita init` writes a bundled pack into a new project from the same bundle (`fita_pack::bundles`), and a project lists it as `<name>@<major>.<minor>`, such as `es@0.1`. Raise the version of a pack whenever its functions change behaviour, as the version is how a project notices.
 
 ## Tests
 
@@ -147,8 +167,8 @@ All test values are invented. Tax ids in tests must be valid by algorithm but mu
 - **IBANs.** `es_iban` turns a Spanish account number of 20 digits (CCC), as old systems store it, into an IBAN. A Spanish IBAN has 24 characters: `ES`, the IBAN check digits, and the CCC, which is the bank code (4 digits), the office (4), 2 control digits and the account number (10). Each control digit is 11 minus the sum of 10 digits weighted `1, 2, 4, 8, 5, 10, 9, 7, 3, 6` modulo 11, where 11 gives 0 and 10 gives 1; the first covers `00`, bank and office, the second the account number.
 - **Warnings of `es_iban`.** `invalid_check_digit` when the IBAN check digits or the CCC control digits do not match. `invalid_length` for a Spanish IBAN without 24 characters. `unknown_format` when the value is not an IBAN or a Spanish one has letters after `ES`. `unknown_bank` when the bank code is not in `data/banks.csv`. `foreign_country` for an IBAN of another country, plus `invalid_check_digit` if its IBAN check digits, which every country shares, do not match; the pack does not judge other countries' formats.
 - **BICs.** `es_bic` checks BICs (SWIFT codes) as the engine passes them, always with a branch. `foreign_country` for a BIC of another country, `unknown_bank` when the institution (the first 8 characters) is not in `data/banks.csv`, `unknown_format` when the value is not a BIC. Branches are not checked.
-- **Company names.** Uppercase, strip accents and punctuation, extract the legal form (S.L., S.L.U., S.A., S.A.U., S.C.C.L., S.L.L., A.I.E., C.B., S.C., cooperativa) into `legal_form`, drop stopwords, keep a phonetic key.
-- **Addresses.** Street types in Spanish, Catalan, Galician and Basque. Five digit postcode. Province from the first two digits.
+- **Company names.** `legal_forms.csv` maps the legal forms of Spanish company, cooperative and association law, in Spanish, Catalan and Basque, to `SL`, `SLU`, `SLL`, `SLNE`, `SA`, `SAU`, `SAL`, `SCOOP` (every cooperative, `SCCL` included), `SC`, `CB`, `SAT`, `AIE`, `UTE`, `FUNDACION`, `ASOCIACION` and `SLP`. Foundations, associations, `SAT`, `UTE` and `AIE` are also found at the start of a name (`S.A.T. Valle Verde`). `CIA`, `COMPANIA`, `HERMANOS` and `HNOS` are stopwords, so `Hnos. García SLU` has core `GARCIA`.
+- **Addresses.** Street types in Spanish, Catalan, Galician and Basque, with their usual abbreviations. Five digit postcodes from `01` to `52`; the province comes from the first two digits, with the official name, bilingual where it is (`ALACANT/ALICANTE`, `ARABA/ALAVA`), folded to uppercase without accents. Basque puts the street type after the name (`Nagusia kalea`), which is not recognised yet: only a type at the start counts.
 - **Phones.** `es_phone` writes every number in E.164. A number without a country code is Spanish and gets `+34`; `0034` and `34` followed by 9 digits are read as the country code, as no Spanish number starts with 3; `00` followed by another country code becomes `+`. The ranges follow the Spanish numbering plan as published in Google's libphonenumber metadata (version 9.0.43); update them from there when the plan changes.
 - **Kinds of `es_phone`.** One strategy each in `packs/es/src/phone/kinds/`: `mobile` (`6`, `71` to `74`, `78` and the mobile blocks inside `969` and `973`), `landline` (`400` and the geographic `8` and `9` ranges) and `non_geographic` (free `800` and `900`, premium `803`, `806` and `807`, shared cost `901` and `902`, personal `70` and corporate `51`). Machine to machine numbers (`590`) are not recognised. A domain that only wants mobiles uses `kinds: [mobile]`.
 - **Warnings of `es_phone`.** `foreign_country` for a number with any country code other than `+34`, with no kind; the pack does not judge other countries' numbers. `invalid_length` when the first digits are a Spanish range but the number does not have 9 digits. `unknown_format` when no Spanish range starts that way.

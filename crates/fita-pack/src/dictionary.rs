@@ -82,6 +82,13 @@ impl Dictionary {
         self.entries.is_empty()
     }
 
+    /// Every variant, normalized, with its canonical value.
+    pub fn entries(&self) -> impl Iterator<Item = (&str, &str)> {
+        self.entries
+            .iter()
+            .map(|(variant, canonical)| (variant.as_str(), canonical.as_str()))
+    }
+
     /// Canonical value for a single variant, if there is one.
     pub fn get(&self, variant: &str) -> Option<&str> {
         self.entries.get(&normalize(variant)).map(String::as_str)

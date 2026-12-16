@@ -1,21 +1,16 @@
-//! Packs compiled into this crate, so Fita has them without any files. The
-//! list comes from `build.rs`, which embeds every pack folder under `packs/`.
+//! Packs compiled into this crate, so Fita has them without any files. Each
+//! pack crate embeds its own `pack.yaml` and dictionaries; this list gathers
+//! them, and a test checks it holds every pack under `packs/`.
 
 use std::io;
 use std::path::Path;
 
 use crate::{Pack, PackFiles, Result};
 
-/// The files of one bundled pack, as they are in its folder under `packs/`.
-pub struct Bundle {
-    /// The pack name, which is also its folder.
-    pub name: &'static str,
-    /// `pack.yaml` and every CSV file of `dictionaries/`, as (path relative
-    /// to the pack folder, content), such as `("pack.yaml", "pack: es...")`.
-    pub files: &'static [(&'static str, &'static str)],
-}
+pub use fita_pack_api::Bundle;
 
-const BUNDLES: &[Bundle] = include!(concat!(env!("OUT_DIR"), "/bundles.rs"));
+/// Every bundled pack, sorted by name.
+const BUNDLES: &[Bundle] = &[fita_pack_es::BUNDLE, fita_pack_us::BUNDLE];
 
 /// Loads every bundled pack. Their `root` is the pack name, as there is no folder.
 pub fn bundled() -> Result<Vec<Pack>> {

@@ -1,16 +1,23 @@
 [package]
 name = "fita-pack"
-version = "0.1.0"
-description = "Loader and validator for Fita country packs"
+description = "Loader and validator for Fita country packs, with every pack bundled"
+version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
-publish = false
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+documentation = "https://docs.rs/fita-pack"
+readme = "README.md"
+keywords = ["mdm", "entity-resolution", "data-quality", "validation"]
+categories = ["text-processing", "parser-implementations", "data-structures"]
 
 [dependencies]
 csv = "1.4.0"
-fita-pack-api = { path = "../fita-pack-api" }
-fita-pack-es = { path = "../../packs/es" }
-fita-pack-us = { path = "../../packs/us" }
+fita-pack-api = { version = "0.1.0", path = "../fita-pack-api" }
+fita-pack-es = { version = "0.1.0", path = "../../packs/es" }
+fita-pack-us = { version = "0.1.0", path = "../../packs/us" }
 semver = { version = "1.0.28", features = ["serde"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde-saphyr = { version = "2.0", default-features = false, features = ["deserialize"] }
