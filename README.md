@@ -1,6 +1,6 @@
 # fita-packs
 
-[![CI](https://github.com/Fita-data/fita-packs/actions/workflows/ci.yml/badge.svg)](https://github.com/Fita-data/fita-packs/actions) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![Docs](https://img.shields.io/badge/docs-fita-243554)](https://fita-data.github.io/fita-docs/)
+[![CI](https://github.com/Fita-data/fita-packs/actions/workflows/ci.yml/badge.svg)](https://github.com/Fita-data/fita-packs/actions) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![Docs](https://img.shields.io/badge/docs-fita-243554)](https://docs.gathered.so/)
 
 Country packs for [fita](https://github.com/Fita-data/fita).
 
@@ -25,7 +25,7 @@ packs:
   - es@0.1
 ```
 
-A project can use several packs: the first one takes the values that do not say their country, and each source can name its own with `pack:`. The [country packs page](https://fita-data.github.io/fita-docs/en/concepts/country-packs/) of the documentation explains what a pack does in a run.
+A project can use several packs: the first one takes the values that do not say their country, and each source can name its own with `pack:`. The [country packs page](https://docs.gathered.so/en/concepts/country-packs/) of the documentation explains what a pack does in a run.
 
 ## Adding a country
 

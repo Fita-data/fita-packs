@@ -8,5 +8,5 @@ edition = "2024"
 rust-version = "1.89"
 license = "Apache-2.0"
 repository = "https://github.com/Fita-data/fita-packs"
-homepage = "https://fita-data.github.io/fita-docs/"
+homepage = "https://docs.gathered.so/"
 authors = ["Fita contributors"]
