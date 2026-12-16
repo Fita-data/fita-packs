@@ -20,7 +20,7 @@ fita-pack-es = { version = "0.1.0", path = "../../packs/es" }
 fita-pack-us = { version = "0.1.0", path = "../../packs/us" }
 semver = { version = "1.0.28", features = ["serde"] }
 serde = { version = "1.0.229", features = ["derive"] }
-serde-saphyr = { version = "2.0", default-features = false, features = ["deserialize"] }
+serde-saphyr = { version = "3.0", default-features = false, features = ["deserialize"] }
 thiserror = "2.0.21"
 
 [dev-dependencies]
