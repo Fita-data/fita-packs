@@ -13,7 +13,7 @@ impl KindStrategy for Klm {
     }
 
     fn recognises(&self, value: &str) -> bool {
-        Parts::of(value).is_some_and(|parts| matches!(parts.first, b'K' | b'L' | b'M'))
+        Parts::of(value).is_some_and(|parts| matches!(parts.first, b'K'..=b'M'))
     }
 
     fn check(&self, value: &str) -> Option<Warning> {

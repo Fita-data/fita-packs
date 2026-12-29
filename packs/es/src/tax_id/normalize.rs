@@ -12,7 +12,7 @@ pub fn normalize(value: &str) -> String {
         return value.to_string();
     }
     match body {
-        [b'X' | b'Y' | b'Z', b'0', digits @ ..] if digits.len() == 7 && all_digits(digits) => {
+        [b'X'..=b'Z', b'0', digits @ ..] if digits.len() == 7 && all_digits(digits) => {
             format!("{}{}", &value[..1], &value[2..])
         }
         digits if (1..8).contains(&digits.len()) && all_digits(digits) => format!("{value:0>9}"),
